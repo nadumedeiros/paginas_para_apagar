@@ -1,0 +1,52 @@
+WITH consulta_base AS (
+    -- Em cada SELECT, garantimos que a coluna ID (do usuário) 
+    -- seja incluída para permitir o JOIN posterior.
+    SELECT c1.ID AS ID_USUARIO, 
+           c1.DATA, 
+           c1.ID_INSERT, 
+           'Categoria 1' AS categoria,
+           CASE WHEN c1.NOTIFICATION = 3 AND c1.VALIDATION = 3 THEN 'Corrigida' ELSE 'Pendente' END AS status,
+           APEX_PAGE.GET_URL(p_page => 32, p_items => 'P32_ID_INSERT', p_values => c1.ID_INSERT) AS link
+    FROM CATEGORIA_1 c1
+    UNION ALL
+    SELECT c2.ID, c2.DATA, c2.ID_INSERT, 'Categoria 2',
+           CASE WHEN c2.NOTIFICATION = 3 AND c2.VALIDATION = 3 THEN 'Corrigida' ELSE 'Pendente' END,
+           APEX_PAGE.GET_URL(53, 'P53_ID_INSERT', c2.ID_INSERT)
+    FROM CATEGORIA_2 c2
+    UNION ALL
+    SELECT c3.ID, c3.DATA, c3.ID_INSERT, 'Categoria 3',
+           CASE WHEN c3.NOTIFICATION = 3 AND c3.VALIDATION = 3 THEN 'Corrigida' ELSE 'Pendente' END,
+           APEX_PAGE.GET_URL(63, 'P63_ID_INSERT', c3.ID_INSERT)
+    FROM CATEGORIA_3 c3
+    UNION ALL
+    SELECT c4.ID, c4.DATA, c4.ID_INSERT, 'Categoria 4',
+           CASE WHEN c4.NOTIFICATION = 3 AND c4.VALIDATION = 3 THEN 'Corrigida' ELSE 'Pendente' END,
+           APEX_PAGE.GET_URL(68, 'P68_ID_INSERT', c4.ID_INSERT)
+    FROM CATEGORIA_4 c4
+    UNION ALL
+    SELECT c5.ID, c5.DATA, c5.ID_INSERT, 'Categoria 5',
+           CASE WHEN c5.NOTIFICATION = 3 AND c5.VALIDATION = 3 THEN 'Corrigida' ELSE 'Pendente' END,
+           APEX_PAGE.GET_URL(74, 'P74_ID_INSERT', c5.ID_INSERT)
+    FROM CATEGORIA_5 c5
+    UNION ALL
+    SELECT c6.ID, c6.DATA, c6.ID_INSERT, 'Categoria 6',
+           CASE WHEN c6.NOTIFICATION = 3 AND c6.VALIDATION = 3 THEN 'Corrigida' ELSE 'Pendente' END,
+           APEX_PAGE.GET_URL(81, 'P81_ID_INSERT', c6.ID_INSERT)
+    FROM CATEGORIA_6 c6
+)
+SELECT 
+    cb.ID_USUARIO AS ID, -- Retorna o ID original para o relatório
+    TO_CHAR(cb.DATA, 'DD/MM/YYYY HH24:MI:SS') AS DATA_HORA,
+    cb.ID_INSERT,
+    cb.categoria,
+    cb.status,
+    cb.link,
+    ud.INSTITUICAO,    -- Coluna resgatada da tabela user_data
+    CASE cb.status
+        WHEN 'Corrigida' THEN 'u-success' 
+        WHEN 'Concluído' THEN 'u-success'
+        WHEN 'Pendente'  THEN 'u-danger'  
+        ELSE 'u-warning'                  
+    END AS STATUS_CLASS
+FROM consulta_base cb
+LEFT JOIN USER_DATA ud ON cb.ID_USUARIO = ud.ID
